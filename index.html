@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Actualizar link — Cierre de Chicago</title>
+<style>
+  body {
+    margin: 0;
+    padding: 40px 20px;
+    background: #eef1f5;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #1f2937;
+  }
+  .card {
+    max-width: 640px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 36px 40px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #002E5F;
+    font-size: 22px;
+    margin: 0 0 6px 0;
+  }
+  .subtitle {
+    color: #5b6472;
+    font-size: 14px;
+    margin: 0 0 28px 0;
+    line-height: 1.5;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    color: #002E5F;
+    margin-bottom: 8px;
+  }
+  input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    font-size: 15px;
+    border: 1px solid #dde3ea;
+    border-radius: 6px;
+    margin-bottom: 18px;
+  }
+  input[type="text"]:focus {
+    outline: none;
+    border-color: #002E5F;
+  }
+  button {
+    background-color: #002E5F;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 13px 26px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  button:hover {
+    background-color: #003d7a;
+  }
+  button:disabled {
+    background-color: #9aa8bb;
+    cursor: not-allowed;
+  }
+  .status {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    display: none;
+  }
+  .status.ok {
+    display: block;
+    background: #e7f5ec;
+    color: #1e6b3a;
+    border: 1px solid #b9e2c6;
+  }
+  .status.manual {
+    display: block;
+    background: #fff6e0;
+    color: #8a6100;
+    border: 1px solid #f0dca0;
+  }
+  .status.error {
+    display: block;
+    background: #fdecec;
+    color: #9a2e2e;
+    border: 1px solid #f3c6c6;
+  }
+  .output-wrap {
+    margin-top: 24px;
+  }
+  .output-wrap label {
+    color: #5b6472;
+  }
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    height: 220px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    padding: 12px;
+    border: 1px solid #dde3ea;
+    border-radius: 6px;
+    color: #374151;
+    resize: vertical;
+  }
+  .footer-note {
+    margin-top: 20px;
+    font-size: 12px;
+    color: #9aa4b2;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Cierre de mercado de Chicago</h1>
+  <p class="subtitle">Pegá el link del informe de hoy y generá el cuerpo del mail actualizado, listo para pegar en Listmonk.</p>
+
+  <label for="linkInput">Link del informe de hoy</label>
+  <input type="text" id="linkInput" placeholder="https://www.bcr.com.ar/es/mercados/mercado-de-granos/comentario-del-mercado/comentario-del-mercado-chicago/cierre-del-XXXX" autocomplete="off">
+
+  <button id="generateBtn" onclick="generarYCopiar()">Generar y copiar</button>
+
+  <div id="status" class="status"></div>
+
+  <div class="output-wrap">
+    <label for="output">Resultado (por si necesitás copiarlo manualmente)</label>
+    <textarea id="output" readonly></textarea>
+  </div>
+
+  <div class="footer-note">
+    Herramienta interna — Departamento de Información y Estudios Económicos, BCR.<br>
+    Si el botón "Generar y copiar" no copia solo, el texto queda seleccionado en el cuadro de abajo: apretá Ctrl+C.
+  </div>
+</div>
+
+<script>
+const PLANTILLA = `{{ define "content" }}
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- ANTES DE ENVIAR: buscá y reemplazá TODAS las apariciones de      -->
+<!-- URL_DEL_DIA (Ctrl+H) por el link del informe de hoy.             -->
+<!-- No importa cuántas veces aparezca — "Reemplazar todos" las       -->
+<!-- actualiza a todas juntas, sin riesgo de que quede alguna vieja.  -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+        <td align="center" style="text-align:center;">
+
+            <!-- Eyebrow -->
+            <div style="text-align:center; font-family:Arial, Helvetica, sans-serif; font-size:12px; font-weight:bold; letter-spacing:1px; text-transform:uppercase; color:#7a8ba3; padding-bottom:10px;">
+                📈📉 Información BCR
+            </div>
+
+            <!-- Título -->
+            <h2 style="margin:0 0 22px 0; text-align:center; font-family:Georgia, 'Times New Roman', serif; font-size:21px; color:#002E5F;">
+                Cierre del Mercado de Chicago
+            </h2>
+
+            <!-- Botón CTA: link del día (bulletproof — VML para Outlook, HTML normal para el resto) -->
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+                <tr>
+                    <td align="center">
+                        <!--[if mso]>
+                        <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
+                            href="URL_DEL_DIA" style="height:48px; v-text-anchor:middle; width:250px;"
+                            arcsize="12%" stroke="f" fillcolor="#002E5F">
+                        <w:anchorlock/>
+                        <center style="color:#ffffff; font-family:Arial, Helvetica, sans-serif; font-size:15px; font-weight:bold;">
+                            Ver el cierre de hoy →
+                        </center>
+                        </v:roundrect>
+                        <![endif]-->
+                        <!--[if !mso]><!-->
+                        <a href="URL_DEL_DIA"
+                           target="_blank"
+                           style="display:inline-block; padding:14px 30px; font-family:Arial, Helvetica, sans-serif; font-size:15px; font-weight:bold; color:#ffffff !important; text-decoration:none; background-color:#002E5F; border-radius:6px; line-height:20px; mso-line-height-rule:exactly;">
+                            Ver el cierre de hoy →
+                        </a>
+                        <!--<![endif]-->
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Links secundarios (fijos) -->
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                    <td align="center" style="padding:22px 0 0 0; text-align:center; font-family:Arial, Helvetica, sans-serif; font-size:14.5px; line-height:2; color:#1f2937;">
+                        📌 <a href="https://www.bcr.com.ar/es/mercados/mercado-de-granos/cotizaciones/cotizaciones-internacionales-1" style="color:#002E5F; font-weight:bold; text-decoration:none;">Cotizaciones internacionales</a><br>
+                        📌 <a href="https://www.bcr.com.ar/es/mercados/mercado-de-granos/comentario-del-mercado/comentario-del-mercado-chicago" style="color:#002E5F; font-weight:bold; text-decoration:none;">Comentarios anteriores</a>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Divisor -->
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;">
+                <tr>
+                    <td style="padding:22px 0 16px 0;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td height="1" style="background-color:#dde3ea; font-size:1px; line-height:1px;">&nbsp;</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Link de respaldo en texto plano: link del día -->
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                    <td align="center" style="text-align:center; font-family:Arial, Helvetica, sans-serif; font-size:12.5px; color:#7a8ba3; line-height:19px; mso-line-height-rule:exactly; word-break:break-all;">
+                        Si el botón no se muestra correctamente, copiá este enlace en tu navegador:<br>
+                        <a href="URL_DEL_DIA" style="color:#002E5F;">URL_DEL_DIA</a>
+                    </td>
+                </tr>
+            </table>
+
+        </td>
+    </tr>
+</table>
+{{ end }}
+`;
+
+async function copiarConRespaldo(texto) {
+  // Nivel 1: API moderna (requiere contexto seguro; puede fallar en archivos locales)
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(texto);
+      return 'auto';
+    }
+  } catch (e) { /* seguimos al siguiente nivel */ }
+
+  // Nivel 2: método clásico execCommand (funciona en local sin restricciones de contexto seguro)
+  try {
+    const ta = document.getElementById('output');
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand('copy');
+    if (ok) return 'auto';
+  } catch (e) { /* seguimos al siguiente nivel */ }
+
+  // Nivel 3: el texto queda seleccionado, la persona presiona Ctrl+C manualmente
+  return 'manual';
+}
+
+async function generarYCopiar() {
+  const input = document.getElementById('linkInput');
+  const link = input.value.trim();
+  const statusEl = document.getElementById('status');
+  const outputEl = document.getElementById('output');
+
+  statusEl.className = 'status';
+  statusEl.textContent = '';
+
+  if (!link) {
+    statusEl.className = 'status error';
+    statusEl.textContent = 'Pegá primero el link del informe de hoy.';
+    input.focus();
+    return;
+  }
+  if (!/^https?:\/\//i.test(link)) {
+    statusEl.className = 'status error';
+    statusEl.textContent = 'El link debe empezar con http:// o https:// — revisá que lo hayas pegado completo.';
+    input.focus();
+    return;
+  }
+
+  const resultado = PLANTILLA.split('URL_DEL_DIA').join(link);
+  outputEl.value = resultado;
+
+  const modo = await copiarConRespaldo(resultado);
+
+  if (modo === 'auto') {
+    statusEl.className = 'status ok';
+    statusEl.textContent = '✓ Copiado al portapapeles. Ya podés pegarlo (Ctrl+V) en Listmonk.';
+  } else {
+    outputEl.focus();
+    outputEl.select();
+    statusEl.className = 'status manual';
+    statusEl.textContent = 'El texto ya está seleccionado abajo — presioná Ctrl+C para copiarlo.';
+  }
+}
+
+document.getElementById('linkInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') generarYCopiar();
+});
+</script>
+
+</body>
+</html>
